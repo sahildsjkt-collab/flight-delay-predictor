@@ -1,0 +1,26 @@
+import requests
+
+def get_route_from_flight(flight_number):
+
+    flight_number = flight_number.upper().replace(" ", "")
+
+    url = "https://opensky-network.org/api/states/all"
+
+    try:
+        data = requests.get(url, timeout=10).json()
+    except:
+        return None
+
+    states = data.get("states", [])
+
+    for s in states:
+        callsign = (s[1] or "").strip().upper()
+
+        if flight_number in callsign:
+            return {
+                "airline": callsign[:2],
+                "origin": s[2],      # ICAO origin (may be None sometimes)
+                "destination": s[3]  # ICAO destination (may be None sometimes)
+            }
+
+    return None

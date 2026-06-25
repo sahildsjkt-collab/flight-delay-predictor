@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Large model files — too big for GitHub free tier
+# (GitHub has a 100MB file limit)
+# Uncomment these if your pkl files are over 50MB
+# model.pkl
+# stats.pkl
+
+# Cache files
+aircraft_cache.json
+carrier_stats_cache.json
+airport_stats_cache.json
+
+# Logs
+*.log
+live_predictions.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
