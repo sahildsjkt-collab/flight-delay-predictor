@@ -27,6 +27,21 @@ def health():
     """Quick liveness probe."""
     return {"ok": True}
 
+@app.get("/atc")
+def atc_status():
+    """Live FAA ATC advisory status for EWR and connected hubs."""
+    from atc_status import get_atc_status, format_atc_summary
+    status = get_atc_status()
+    return {
+        "ewr_status":        status["ewr_status"],
+        "ewr_avg_delay_min": status["ewr_avg_delay_min"],
+        "ewr_reason":        status["ewr_reason"],
+        "summary":           format_atc_summary(status),
+        "hub_delays":        status["hub_delays"],
+        "delay_multiplier":  status["delay_multiplier"],
+        "any_active_gdp":    status["any_active_gdp"],
+    }
+
 
 @app.post("/predict", response_model=FlightResponse)
 def predict(payload: FlightRequest):

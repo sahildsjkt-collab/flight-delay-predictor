@@ -10,7 +10,8 @@ from explain import explain_prediction
 from prediction_logger import log_prediction
 from carrier_enrichment import get_carrier_stats
 from airport_stats import get_airport_delay_rate
-
+from atc_status import get_atc_status, format_atc_summary
+from tail_tracker import get_tail_historical_risk
 import os
 
 # Use calibrated model if available (better probability estimates)
@@ -177,6 +178,13 @@ def predict_flight(payload: dict) -> dict:
 
     X       = build_feature_row(airline, destination, dt, route_weather)
     ml_prob = float(model.predict_proba(X)[0][1])
+
+    # ── ATC ground stop adjustment ────────────────────────────────────────────
+    atc = get_atc_status()
+    atc_multiplier = atc["delay_multiplier"]
+
+    # Cap: even with a ground stop, cap at 95% — nothing is certain
+    ml_prob = min(0.95, ml_prob * atc_multiplier)
     # Apply isotonic calibration if available
     if _iso_reg is not None:
         ml_prob = float(_iso_reg.predict([ml_prob])[0])
@@ -203,18 +211,18 @@ def predict_flight(payload: dict) -> dict:
     dest_rate_val, dest_rate_source = _resolve_dest_rate(destination)
 
     result = {
-        "probability":       round(prob, 4),
-        "final_risk":        round(final_risk, 4),
-        "risk":              label,
-        "weather":           route_weather,
-        "carrier_source":    carrier_source,
-        "dest_rate":         round(dest_rate_val, 4),
-        "dest_rate_source":  dest_rate_source,
-        "features": {
-            "hour":    dt.hour,
-            "minute":  dt.minute,
-            "weekday": dt.weekday(),
-        },
+        "probability":    round(prob, 4),
+        "final_risk":     round(final_risk, 4),
+        "risk":           label,
+        "weather":        route_weather,
+        "carrier_source": carrier_source,
+        "dest_rate":      round(dest_rate_val, 4),
+        "dest_rate_source": dest_rate_source,
+        "atc_status":     atc["ewr_status"],
+        "atc_summary":    format_atc_summary(atc),
+        "atc_delay_min":  atc["ewr_avg_delay_min"],
+        "atc_multiplier": atc_multiplier,
+        "features": { ... },
         "explanations": top_explanations,
     }
 

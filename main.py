@@ -185,6 +185,9 @@ hour_volume = train_df.groupby("hour").size()
 carrier_wx_delay  = train_df.groupby("Carrier Code")["Delay Weather (Minutes)"].mean()
 carrier_nas_delay = train_df.groupby("Carrier Code")["Delay National Aviation System (Minutes)"].mean()
 carrier_late_ac   = train_df.groupby("Carrier Code")["Delay Late Aircraft Arrival (Minutes)"].mean()
+# ── Tail number stats (new) ───────────────────────────────────────────────
+from tail_tracker import build_tail_stats
+tail_stats = build_tail_stats(train_df)
 
 global_carrier_wx_delay  = float(train_df["Delay Weather (Minutes)"].mean())
 global_carrier_nas_delay = float(train_df["Delay National Aviation System (Minutes)"].mean())
@@ -399,6 +402,7 @@ except Exception:
 
 airport_stats = load_airport_stats(airports_df=airports_df)
 stats_dict["airport_stats"] = airport_stats
+stats_dict["tail_stats"] = tail_stats
 print(f"✅ Airport stats — {len(airport_stats)} airports")
 
 joblib.dump(stats_dict, "stats.pkl")
