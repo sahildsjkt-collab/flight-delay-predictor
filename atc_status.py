@@ -120,17 +120,17 @@ def get_atc_status(force_refresh: bool = False) -> dict:
     hub_delay = max(result["hub_delays"].values()) if result["hub_delays"] else 0
 
     if result["ewr_status"] == "GROUND_STOP":
-        result["delay_multiplier"] = 2.5
+        result["delay_multiplier"] = 3.48
     elif result["ewr_status"] == "CLOSURE":
-        result["delay_multiplier"] = 3.0
+        result["delay_multiplier"] = 3.48
     elif ewr_delay >= 60:
-        result["delay_multiplier"] = 2.0
+        result["delay_multiplier"] = 3.48
     elif ewr_delay >= 30:
-        result["delay_multiplier"] = 1.6
+        result["delay_multiplier"] = 2.34
     elif ewr_delay >= 15:
-        result["delay_multiplier"] = 1.3
+        result["delay_multiplier"] = 1.74
     elif hub_delay >= 45:
-        result["delay_multiplier"] = 1.15
+        result["delay_multiplier"] = 1.20
     elif result["any_active_gdp"]:
         result["delay_multiplier"] = 1.1
     else:
