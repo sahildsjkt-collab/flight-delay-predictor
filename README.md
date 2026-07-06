@@ -76,6 +76,32 @@ Calibration preserves discriminative performance (AUC unchanged) while ensuring 
 
 ---
 
+### Calibration Scope
+
+Isotonic calibration is fitted and validated on the raw XGBoost output 
+(see calibration curve above) — this confirms that the model's core 
+predictions, before any downstream adjustment, closely match observed 
+delay frequencies in the 2025 EWR test set.
+
+The probability ultimately shown to the user incorporates two additional 
+layers on top of the calibrated ML output:
+
+1. **Live ATC delay-program multiplier** — validated separately against 
+   BTS NAS delay data (see `validate_atc_multipliers.py`), applied when 
+   an active ground stop or ground delay program is detected at EWR.
+2. **Bayesian carrier/destination blend (80/20 weighting)** — smooths 
+   the ML estimate using carrier- and destination-level historical rates, 
+   particularly useful for carriers or routes with limited training data.
+
+Because these adjustments are applied after calibration, the final 
+displayed probability should be interpreted as a **calibrated-ML-informed 
+risk score** rather than a probability with the same strict statistical 
+guarantees as the raw calibrated output. The ATC multiplier in particular 
+is an intentional escalation for known operational disruptions — it is 
+expected to diverge from baseline calibration in exactly those cases. 
+Recalibrating the full pipeline (post-ATC, post-Bayesian) against live 
+outcome data is a natural next step as more flights are logged with 
+actual delay results in `live_predictions.csv`.
 ## Feature Importance Analysis
 
 ![Feature Importance](feature_importance.png)
